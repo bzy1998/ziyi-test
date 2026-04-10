@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>酒精人格测试 | 微醺见真心</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#f9f9fb;color:#222;line-height:1.6;padding:20px;}
+.container{max-width:600px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.08);overflow:hidden;}
+.header{background:#5f57e0;color:#fff;padding:24px;text-align:center;}
+.header h1{font-size:24px;margin-bottom:8px;}
+.header p{font-size:14px;opacity:0.9;}
+.question-box{padding:24px;display:none;}
+.question-box.active{display:block;}
+.question-box h3{font-size:18px;margin-bottom:20px;color:#222;}
+.option{display:block;width:100%;background:#f3f4f6;border:none;border-radius:12px;padding:14px 16px;margin-bottom:12px;text-align:left;font-size:15px;cursor:pointer;transition:0.2s;}
+.option:hover{background:#e8ebf1;}
+.result-box{padding:24px;text-align:center;display:none;}
+.result-box h2{font-size:22px;color:#5f57e0;margin-bottom:12px;}
+.result-box .tag{background:#f0f0ff;color:#5f57e0;padding:4px 12px;border-radius:20px;font-size:13px;display:inline-block;margin-bottom:16px;}
+.result-box img{max-width:180px;border-radius:12px;margin:10px auto 20px;object-fit:cover;}
+.result-box .section{text-align:left;margin:16px 0;}
+.result-box .section h4{font-size:15px;color:#444;margin-bottom:6px;}
+.result-box .section p{font-size:14px;color:#666;}
+.restart{background:#5f57e0;color:#fff;border:none;border-radius:12px;padding:12px 24px;margin-top:20px;cursor:pointer;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<h1>🍺 酒精人格测试</h1>
+<p>喝酒见人品，微醺见真心</p>
+</div>
+
+<div id="quiz"></div>
+
+<div class="result-box" id="result">
+<img id="result-img" alt="人格头像">
+<h2 id="result-name"></h2>
+<div class="tag" id="result-tag"></div>
+
+<div class="section">
+<h4>🧠 人格特点</h4>
+<p id="result-desc"></p>
+</div>
+
+<div class="section">
+<h4>🍻 为你推荐精酿</h4>
+<p id="result-drink" style="color:#8a5cf5;font-weight:500;"></p>
+</div>
+
+<div class="section">
+<h4>❤️ 爱情观</h4>
+<p id="result-love"></p>
+</div>
+
+<div class="section">
+<h4>💼 适合职业</h4>
+<p id="result-job"></p>
+</div>
+
+<button class="restart" onclick="location.reload()">重新测试</button>
+</div>
+
+</div>
+
+<script>
+const questions = [
+"朋友喊你去喝酒，你的第一反应是？",
+"到了酒吧，你通常怎么点酒？",
+"喝到微醺，你更像哪种状态？",
+"朋友劝你‘再来一杯’，你会？",
+"酒局上玩游戏，你一般是？",
+"喝多之后你最容易出现？",
+"你喝酒的真实目的是？",
+"酒局结束，你通常是？",
+"朋友对你喝酒状态的评价是？",
+"如果可以选，你更想怎么喝？",
+"喝酒时你更在意环境还是同伴？",
+"遇到不想喝的酒你会怎么处理？",
+"你喝酒时会不会主动拍照发圈？",
+"有人喝醉闹事，你通常会？",
+"你更喜欢啤酒、鸡尾酒、洋酒还是无酒精？",
+"喝酒时你更倾向于聊天还是听歌？"
+];
+
+const options = [
+["立马出发，顺便问问要不要带点啥", "有点犹豫，但还是会去", "只想跟很熟的一两个人喝", "能不去就不去"],
+["大胆试新酒，主打一个猎奇", "点自己常喝的，稳妥不出错", "随便让朋友帮你点", "只喝度数低、味道淡的"],
+["话变多，全场最能唠", "表面淡定，内心已经开始飘", "安安静静听歌发呆", "莫名有点伤感，开始回忆"],
+["直接答应，越喝越嗨", "嘴上说不行，身体很诚实", "礼貌拒绝，点到为止", "坚决不喝，谁劝都没用"],
+["主动发起，规则我来定", "积极参与，输赢无所谓", "随缘参与，不太投入", "只想在旁边看着"],
+["更疯更嗨，全场乱跑", "嘴特别硬，说自己还能喝", "变得很感性，想找人聊天", "只想赶紧回家躺着"],
+["开心热闹，释放压力", "社交应酬，不好推脱", "安安静静待一会儿", "借酒消愁，舒缓情绪"],
+["张罗下一场，夜宵续上", "晕乎乎但还能自己走", "默默离场，不打扰别人", "情绪低落，有点空虚"],
+["没你不热闹", "又菜又爱玩", "安安静静很省心", "一喝就多愁善感"],
+["一群人热热闹闹", "三五好友随便聊聊", "自己一个人小酌", "干脆不喝最舒服"],
+["在意氛围，越热闹越好", "都可以，舒服就行", "在意同伴，熟人最放松", "在意安静，不被打扰"],
+["委婉推掉，放着不喝", "勉强喝一点应付", "直接说不喝，态度明确", "笑着换一杯自己喜欢的"],
+["疯狂拍照记录，必须发圈", "偶尔拍好看的照片", "几乎不拍，专心喝酒", "完全不拍，低调到底"],
+["主动帮忙调解", "默默围观不插手", "有点害怕想躲开", "理性安抚并照顾"],
+["啤酒/精酿", "鸡尾酒/果酒", "洋酒/威士忌", "无酒精饮品"],
+["疯狂聊天，不停说话", "边喝边聊，适度放松", "安静听歌，偶尔说话", "只想独处，不想交流"]
+];
+
+const types = [
+{
+name:"气氛战神",
+tag:"全场核心·酒局灵魂",
+img:"https://picsum.photos/seed/qizhan/300/300",
+desc:"全场焦点、爱热闹、主动控场、酒量不错、情绪稳定又嗨，朋友聚会离不开你。",
+drink:"社交型艾尔 — 香气清爽顺口，聚会氛围拉满",
+love:"热情主动、直球表达、喜欢甜甜的恋爱，爱了就大方秀，讨厌冷暴力。",
+job:"活动策划、销售、主播、公关、店长、酒吧运营、团建执行"
+},
+{
+name:"嘴硬小趴",
+tag:"酒量不行·气势拉满",
+img:"https://picsum.photos/seed/xiaopa/300/300",
+desc:"酒量一般但气势很足，又菜又爱玩，嘴上说不喝身体很诚实，可爱不招人烦。",
+drink:"果味西打 — 清甜易饮，度数友好，喝着没压力",
+love:"嘴硬心软，明明很在乎却装淡定，吃软不吃硬，需要被哄被偏爱。",
+job:"新媒体运营、文案、客服、文创、咖啡/酒吧店员"
+},
+{
+name:"安静陪喝",
+tag:"默默陪伴·温柔省心",
+img:"https://picsum.photos/seed/peihe/300/300",
+desc:"话少、温和、不抢戏、陪伴型人格，喝酒主打一个‘人到就行’，舒服省心。",
+drink:"德式小麦 — 口感柔和顺滑，安安静静陪喝",
+love:"慢热、细水长流，不擅长甜言蜜语，但行动很靠谱，讨厌忽冷忽热。",
+job:"设计、编程、会计、编辑、行政、后台支持"
+},
+{
+name:"酒后 emo",
+tag:"白天理性·晚上感性",
+img:"https://picsum.photos/seed/emo/300/300",
+desc:"白天理性，晚上感性，微醺就走心、回忆杀、容易心软，情绪细腻。",
+drink:"咖啡世涛 / 牛奶世涛 — 醇厚温润，适合深夜独处小酌",
+love:"深情敏感，渴望灵魂共鸣，容易患得患失，需要安全感和稳定陪伴。",
+job:"心理咨询、文案、艺术、策划、教师、内容创作"
+},
+{
+name:"闷骚疯批",
+tag:"表面斯文·喝飘就疯",
+img:"https://picsum.photos/seed/fengpi/300/300",
+desc:"平时高冷斯文，喝到位直接放飞，熟人面前很疯，陌生人面前很端着。",
+drink:"烈性艾尔 — 口感浓郁，后劲到位，喝开即放飞",
+love:"外冷内热，只对喜欢的人疯，占有欲强，认定一个人就很专一。",
+job:"创意总监、产品、市场、自由职业、设计师、策略"
+},
+{
+name:"养生浅酌",
+tag:"点到为止·仪式感喝酒",
+img:"https://picsum.photos/seed/yangsheng/300/300",
+desc:"点到为止、不拼酒、讲究舒服，喝酒是仪式感，绝不伤身，自律清醒。",
+drink:"低醇精酿 / 无醇啤酒 — 微醺刚好，无负担更自在",
+love:"理性克制，看重责任与未来，不搞暧昧，恋爱稳定踏实。",
+job:"医生、教师、律师、金融、体制内、运营管理、健康行业"
+},
+{
+name:"被迫营业",
+tag:"人在酒桌·心在家中",
+img:"https://picsum.photos/seed/yingye/300/300",
+desc:"不太想喝但不好意思拒绝，人在场心在家，礼貌配合，主打一个应付。",
+drink:"淡色拉格 / 轻口果啤 — 顺口不挑人，应付酒局无压力",
+love:"不擅长拒绝，容易迁就对方，内心渴望轻松不累的关系。",
+job:"行政、人事、公关、商务、接待、文员、服务类后台"
+},
+{
+name:"清醒判官",
+tag:"全程冷静·理智天花板",
+img:"https://picsum.photos/seed/panguan/300/300",
+desc:"全程冷静、几乎不醉，默默观察全场，负责送人和收尾，理智天花板。",
+drink:"英式波特 / 琥珀艾尔 — 风格沉稳，层次高级，越品越有味道",
+love:"极度理智，不冲动恋爱，看重三观和人品，细水长流型伴侣。",
+job:"管理、法律、金融、风控、医生、技术、数据分析、领导岗"
+}
+];
+
+let current = 0;
+let answers = [];
+
+function render(){
+const quiz = document.getElementById('quiz');
+let html = `<div class='question-box active'>
+<h3>${current+1}. ${questions[current]}</h3>`;
+options[current].forEach((opt,i)=>{
+html += `<button class='option' onclick='choose(${i})'>${opt}</button>`;
+});
+html += `</div>`;
+quiz.innerHTML = html;
+}
+
+function choose(i){
+answers.push(i);
+current++;
+if(current < questions.length){
+render();
+}else{
+showResult();
+}
+}
+
+function showResult(){
+document.getElementById('quiz').style.display = 'none';
+document.getElementById('result').style.display = 'block';
+
+let count = [0,0,0,0];
+answers.forEach(i => count[i]++);
+
+let max = Math.max(...count);
+let a = count[0], b=count[1], c=count[2], d=count[3];
+let typeIndex;
+
+if(a >= b && a >= c && a >= d){
+typeIndex = b > c && b > d ? 4 : 0;
+}else if(b >= a && b >= c && b >= d){
+typeIndex = d > c ? 6 : 1;
+}else if(c >= a && c >= b && c >= d){
+typeIndex = d > b ? 5 : 2;
+}else{
+typeIndex = b > a ? 7 : 3;
+}
+
+const t = types[typeIndex];
+document.getElementById('result-name').innerText = t.name;
+document.getElementById('result-tag').innerText = t.tag;
+document.getElementById('result-img').src = t.img;
+document.getElementById('result-desc').innerText = t.desc;
+document.getElementById('result-drink').innerText = t.drink;
+document.getElementById('result-love').innerText = t.love;
+document.getElementById('result-job').innerText = t.job;
+}
+
+render();
+</script>
+</body>
+</html>
